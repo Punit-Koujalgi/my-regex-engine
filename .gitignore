@@ -1046,4 +1046,7 @@ dkms.conf
 
 vcpkg_installed
 
-grep
+build/grep
+
+__pycache__
+.venv
