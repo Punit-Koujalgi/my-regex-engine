@@ -1,3 +1,0 @@
-/home/punit/projects/my_regex_engine/build/CMakeFiles/grep.dir
-/home/punit/projects/my_regex_engine/build/CMakeFiles/edit_cache.dir
-/home/punit/projects/my_regex_engine/build/CMakeFiles/rebuild_cache.dir

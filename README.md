@@ -1,0 +1,1 @@
+This is a C++ code example for the [Build your own grep](https://app.codecrafters.io/courses/grep/overview) challenge on CodeCrafters.
