@@ -38,13 +38,13 @@ bool QuantifierMatcher::match_sequence(const std::string &input, size_t pos)
 	  return false;
 	}
 	temp_pos++;
-	std::cerr << "Plus count: " << temp_pos << std::endl;
+	// std::cerr << "Plus count: " << temp_pos << std::endl;
 	count = 1;
 	while (temp_pos < input.size() && base->match(input[temp_pos]))
 	{
 	  temp_pos++;
 	  count++;
-	  std::cerr << "Plus count: " << temp_pos << std::endl;
+	  // std::cerr << "Plus count: " << temp_pos << std::endl;
 	}
 	break;
   }
@@ -69,20 +69,20 @@ bool QuantifierMatcher::match_sequence(const std::string &input, size_t pos)
 	  }
 	  else if (auto *capt = dynamic_cast<CaptureMatcher *>(base.get()))
 	  {
-		std::cerr << "Capture matcher in Count quantifier: "
-				  << capt->last_matched_pos << std::endl;
+		/* std::cerr << "Capture matcher in Count quantifier: "
+				  << capt->last_matched_pos << std::endl; */
 		temp_pos = capt->last_matched_pos;
 	  }
 	  else
 	  {
 		temp_pos++;
 	  }
-	  std::cerr << "temp_pos: " << temp_pos << std::endl;
+	  // std::cerr << "temp_pos: " << temp_pos << std::endl;
 	  count++;
 	  if (count == max_count)
 	  {
-		std::cerr << "Equal count: " << count << " max count: " << max_count
-				  << std::endl;
+		/* std::cerr << "Equal count: " << count << " max count: " << max_count
+				  << std::endl; */
 		break;
 	  }
 	}
@@ -101,15 +101,15 @@ bool QuantifierMatcher::match_sequence(const std::string &input, size_t pos)
 	  }
 	  else if (auto *capt = dynamic_cast<CaptureMatcher *>(base.get()))
 	  {
-		std::cerr << "Capture matcher in Count quantifier: "
-				  << capt->last_matched_pos << std::endl;
+		/* std::cerr << "Capture matcher in Count quantifier: "
+				  << capt->last_matched_pos << std::endl; */
 		temp_pos = capt->last_matched_pos;
 	  }
 	  else
 	  {
 		temp_pos++;
 	  }
-	  std::cerr << "temp_pos: " << temp_pos << std::endl;
+	  // std::cerr << "temp_pos: " << temp_pos << std::endl;
 	  count++;
 	}
 	if (count < min_count)
@@ -126,20 +126,20 @@ bool QuantifierMatcher::match_sequence(const std::string &input, size_t pos)
 	  }
 	  else if (auto *capt = dynamic_cast<CaptureMatcher *>(base.get()))
 	  {
-		std::cerr << "Capture matcher in Count quantifier: "
-				  << capt->last_matched_pos << std::endl;
+		/* std::cerr << "Capture matcher in Count quantifier: "
+				  << capt->last_matched_pos << std::endl; */
 		temp_pos = capt->last_matched_pos;
 	  }
 	  else
 	  {
 		temp_pos++;
 	  }
-	  std::cerr << "temp_pos: " << temp_pos << std::endl;
+	  // std::cerr << "temp_pos: " << temp_pos << std::endl;
 	  count++;
 	  if (count == max_count)
 	  {
-		std::cerr << "Equal count: " << count << " max count: " << max_count
-				  << std::endl;
+		/* std::cerr << "Equal count: " << count << " max count: " << max_count
+				  << std::endl; */
 		break;
 	  }
 	}
@@ -148,15 +148,15 @@ bool QuantifierMatcher::match_sequence(const std::string &input, size_t pos)
 	break;
   }
   }
-  std::cerr << "count: " << count << " max count: " << max_count << std::endl;
+  //// std::cerr << "count: " << count << " max count: " << max_count << std::endl;
   last_match_count = count;
   return true;
 }
 
 void QuantifierMatcher::type()
 {
-  std::cerr << "QuantifierMatcher" << std::endl;
-  base->type();
-  std::cerr << "QuantifierMatcher type: " << quantifierSymbols[Qtype]
-			<< " min: " << min_count << " max: " << max_count << std::endl;
+  // std::cerr << "QuantifierMatcher" << std::endl;
+  // base->type();
+  // std::cerr << "QuantifierMatcher type: " << quantifierSymbols[Qtype]
+	//		<< " min: " << min_count << " max: " << max_count << std::endl;
 }

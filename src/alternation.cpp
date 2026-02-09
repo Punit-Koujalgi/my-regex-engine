@@ -7,11 +7,11 @@ bool AlternationMatcher::match_sequence(const std::string &input, size_t pos) {
 	for (const auto &branch : branches) {
 		size_t current_pos = pos;
 		bool matched = true;
-		std::cerr << "AlternationMatcher current_pos: " << pos << std::endl;
+		// std::cerr << "AlternationMatcher current_pos: " << pos << std::endl;
 		for (auto &matcher : branch) {
-			std::cerr << "current_pos >= input.size(): "
+			/* // std::cerr << "current_pos >= input.size(): "
 								<< (current_pos >= input.size())
-								<< " input[current_pos]: " << input[current_pos] << std::endl;
+								<< " input[current_pos]: " << input[current_pos] << std::endl; */
 			if (auto *q = dynamic_cast<QuantifierMatcher *>(matcher.get())) {
 				if (!q->match_sequence(input, current_pos)) {
 					matched = false;
@@ -34,7 +34,7 @@ bool AlternationMatcher::match_sequence(const std::string &input, size_t pos) {
 		}
 
 		if (matched) {
-			std::cerr << "Matched true: "<<current_pos << std::endl;
+			// std::cerr << "Matched true: "<<current_pos << std::endl;
 			lastpos = current_pos;
 			return true;
 		}
@@ -43,9 +43,9 @@ bool AlternationMatcher::match_sequence(const std::string &input, size_t pos) {
 }
 
 void AlternationMatcher::type() {
-	std::cerr << "Alternation Matcher branch count: "<<branches.size()<<"\nbranches: ";
+	// std::cerr << "Alternation Matcher branch count: "<<branches.size()<<"\nbranches: ";
 	for (int i=0; i<branches.size(); i++) {
-		std::cerr<<"Branch "<<i+1<<std::endl;
+		// std::cerr<<"Branch "<<i+1<<std::endl;
 		for (auto &matcher : branches[i]) {
 			matcher->type();
 		}

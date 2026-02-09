@@ -4,7 +4,7 @@
 
 CharGroupMatcher::CharGroupMatcher(const std::string &group_)
     : group(group_), negate(false) {
-  std::cerr << "group_: " << group_ << std::endl;
+  // std::cerr << "group_: " << group_ << std::endl;
   if (group[0] == '^') {
     negate = true;
     group.erase(0, 1);
@@ -23,6 +23,6 @@ bool CharGroupMatcher::match_sequence(const std::string &input, size_t input_pos
 }
 
 void CharGroupMatcher::type() {
-  std::cerr << "CharGroupMatcher: " << group << " neg: " << negate
-            << std::endl;
+  /* // std::cerr << "CharGroupMatcher: " << group << " neg: " << negate
+            << std::endl; */
 }

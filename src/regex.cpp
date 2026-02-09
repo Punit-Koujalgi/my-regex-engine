@@ -18,11 +18,11 @@
 #include <vector>
 
 RegexBuilder::RegexBuilder(const std::string &regex_)
-		: regex(regex_), start_anchor(false), end_anchor(false) {};
+		: regex(regex_), start_anchor(false), end_anchor(false), match_end_pos(0) {};
 
 bool RegexBuilder::compile()
 {
-	std::cerr << "Pattern: " << regex << std::endl;
+	// std::cerr << "Pattern: " << regex << std::endl;
 	size_t i = 0;
 
 	// Handle start anchor ^
@@ -44,12 +44,12 @@ bool RegexBuilder::compile()
 	for (; i < end; ++i)
 	{
 		char c = regex[i];
-		std::cerr << "Start: regex[" << i << "]: " << c << std::endl;
+		// std::cerr << "Start: regex[" << i << "]: " << c << std::endl;
 		std::shared_ptr<Matcher> m;
 		if (c == '\\' && i + 1 < end)
 		{
 			char next = regex[++i];
-			std::cerr << "regex[" << i << "]: " << next << std::endl;
+			// std::cerr << "regex[" << i << "]: " << next << std::endl;
 			if (next == 'd')
 			{
 				m = std::make_shared<DigitMatcher>();
@@ -61,7 +61,7 @@ bool RegexBuilder::compile()
 			else if (next >= '1' && next <= '9')
 			{
 				int pos = next - '0';
-				std::cerr << "backref: " << pos << std::endl;
+				// std::cerr << "backref: " << pos << std::endl;
 				m = std::make_shared<BackRefMatcher>(pos);
 			}
 			else
@@ -77,8 +77,8 @@ bool RegexBuilder::compile()
 			{
 				ss << regex[i++];
 			}
-			std::cerr << "i: " << i << " regex[" << i << "]: " << regex[i]
-								<< " end: " << end << std::endl;
+			// std::cerr << "i: " << i << " regex[" << i << "]: " << regex[i]
+			//					<< " end: " << end << std::endl;
 			if (i < end)
 			{
 				m = std::make_shared<CharGroupMatcher>(ss.str());
@@ -100,17 +100,17 @@ bool RegexBuilder::compile()
 				if (regex[i] == '(')
 				{
 					c += 1;
-					std::cerr << "c++: " << c << std::endl;
+					// std::cerr << "c++: " << c << std::endl;
 				}
 				if (regex[i] == ')')
 				{
 					if (c == 0)
 					{
-						std::cerr << "break" << std::endl;
+						// std::cerr << "break" << std::endl;
 						break;
 					}
 					c -= 1;
-					std::cerr << "c--: " << c << std::endl;
+					// std::cerr << "c--: " << c << std::endl;
 				}
 				if (regex[i] == '|' && c == 0)
 				{
@@ -120,10 +120,10 @@ bool RegexBuilder::compile()
 			}
 
 			size_t idx = compiled_patterns.size();
-			std::cerr << "Start\nidx: " << idx
+			/* std::cerr << "Start\nidx: " << idx
 								<< " compiled_patterns.size(): " << compiled_patterns.size()
-								<< std::endl;
-			std::cerr << "Inner regex: " << ss.str() << "\n";
+								<< std::endl; */
+			// std::cerr << "Inner regex: " << ss.str() << "\n";
 			std::vector<std::shared_ptr<Matcher>> inner_pattern;
 			RegexBuilder innerRegex(ss.str());
 			innerRegex.compile();
@@ -138,7 +138,7 @@ bool RegexBuilder::compile()
 					{
 						if (q->ch == '|')
 						{
-							std::cerr << "Ignoring | CharMatcher" << std::endl;
+							// std::cerr << "Ignoring | CharMatcher" << std::endl;
 							branches.push_back(branch);
 							branch.clear();
 						}
@@ -153,7 +153,7 @@ bool RegexBuilder::compile()
 					}
 				}
 				branches.push_back(branch);
-				std::cerr << "Branches count: " << branches.size() << std::endl;
+				// std::cerr << "Branches count: " << branches.size() << std::endl;
 				branch.clear();
 				m = std::make_shared<AlternationMatcher>(branches);
 				inner_pattern.push_back(m);
@@ -162,11 +162,11 @@ bool RegexBuilder::compile()
 			{
 				inner_pattern = innerRegex.get_compiled_patterns();
 
-				std::cerr << "idx: " << idx
+				/* std::cerr << "idx: " << idx
 									<< " innerRegex.get_compiled_patterns().size(): "
 									<< inner_pattern.size()
 									<< " compiled_patterns.size(): " << compiled_patterns.size()
-									<< std::endl;
+									<< std::endl; */
 			}
 			m = std::make_shared<CaptureMatcher>(inner_pattern, groupId);
 			backrefrence.push_back(idx);
@@ -211,11 +211,11 @@ bool RegexBuilder::compile()
 			{
 				++i;
 				next = regex[i + 1];
-				std::cerr << "{" << next - '0';
+				// std::cerr << "{" << next - '0';
 				if (regex[i + 2] == ',')
 				{
 					i += 2;
-					std::cerr << regex[i + 1] << std::endl;
+					// std::cerr << regex[i + 1] << std::endl;
 					if (regex[i + 1] == '}')
 					{
 						compiled_patterns.push_back(std::make_shared<QuantifierMatcher>(
@@ -242,8 +242,8 @@ bool RegexBuilder::compile()
 		compiled_patterns.push_back(m);
 	}
 
-	std::cerr << "Compiled " << compiled_patterns.size() << " matchers"
-						<< std::endl;
+	// std::cerr << "Compiled " << compiled_patterns.size() << " matchers"
+	//					<< std::endl;
 	for (const auto &p : compiled_patterns)
 	{
 		p->type();
@@ -288,9 +288,19 @@ bool RegexBuilder::match_from(size_t idx, size_t input_pos,
 	if (idx == compiled_patterns.size())
 	{
 		if (end_anchor)
-			return input_pos == input.size();
+		{
+			if (input_pos == input.size())
+			{
+				match_end_pos = input_pos;
+				return true;
+			}
+			return false;
+		}
 		else
+		{
+			match_end_pos = input_pos;
 			return true;
+		}
 	}
 
 	/* Stop if we run past the input, we should return false
@@ -308,11 +318,11 @@ bool RegexBuilder::match_from(size_t idx, size_t input_pos,
 		{
 			return false;
 		}
-		std::cerr << "idx+1: " << idx + 1
+		/* std::cerr << "idx+1: " << idx + 1
 							<< " compiled_patterns.size(): " << compiled_patterns.size()
 							<< std::endl;
-		std::cerr << "q->lastpos: " << q->lastpos
-							<< " input.size(): " << input.size() << std::endl;
+			std::cerr << "q->lastpos: " << q->lastpos
+							<< " input.size(): " << input.size() << std::endl; */
 		return match_from(idx + 1, q->lastpos, input);
 	}
 	if (auto *q = dynamic_cast<QuantifierMatcher *>(compiled_patterns[idx].get()))
@@ -341,11 +351,11 @@ bool RegexBuilder::match_from(size_t idx, size_t input_pos,
 	{
 		if (!q->match_sequence(input, input_pos))
 		{
-			std::cerr << "Capture Matcher returned false (input_pos: " << input_pos
-								<< ")" << std::endl;
+			/* std::cerr << "Capture Matcher returned false (input_pos: " << input_pos
+								<< ")" << std::endl; */
 			return false;
 		}
-		std::cerr << "Capture Matcher returned true" << std::endl;
+		// std::cerr << "Capture Matcher returned true" << std::endl;
 		if (q->quantifier_end)
 		{
 			for (int consumed = q->quantifier_count; consumed + 1 > 0; consumed--)
@@ -368,7 +378,7 @@ bool RegexBuilder::match_from(size_t idx, size_t input_pos,
 	{
 		if (!q->match_sequence(input, input_pos))
 			return false;
-		std::cerr << "BackRef matcher returned true" << std::endl;
+		// std::cerr << "BackRef matcher returned true" << std::endl;
 		return match_from(
 				idx + 1, input_pos + captureCtx.groups[q->captureGrpId].size(), input);
 	}
@@ -396,4 +406,55 @@ bool RegexBuilder::areAllRemainingMatchersOptional(size_t idx)
 		}
 	}
 	return allAreStartOrQuestionMatchers;
+}
+
+std::vector<Match> RegexBuilder::find_all_matches(const std::string &input)
+{
+	std::vector<Match> matches;
+	if (compiled_patterns.empty())
+		return matches;
+
+	if (start_anchor)
+	{
+		// Must start at beginning
+		Match match = find_match_at(input, 0);
+		if (match.start != std::string::npos)
+		{
+			matches.push_back(match);
+		}
+		return matches;
+	}
+
+	for (size_t pos = 0; pos < input.size(); ++pos)
+	{
+		Match match = find_match_at(input, pos);
+		if (match.start != std::string::npos)
+		{
+			matches.push_back(match);
+			// Skip past this match to avoid overlapping matches
+			if (match.end > match.start)
+			{
+				pos = match.end - 1;
+			}
+		}
+	}
+
+	return matches;
+}
+
+Match RegexBuilder::find_match_at(const std::string &input, size_t start_pos)
+{
+	Match match;
+	match.start = std::string::npos;
+	match.end = std::string::npos;
+	match.text = "";
+
+	if (match_at(input, start_pos))
+	{
+		match.start = start_pos;
+		match.end = match_end_pos;
+		match.text = input.substr(start_pos, match_end_pos - start_pos);
+	}
+
+	return match;
 }

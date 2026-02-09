@@ -15,8 +15,8 @@ bool BackRefMatcher::match_sequence(const std::string &input,
     return false;
 
   const std::string backrefStr = it->second;
-  std::cerr << "In backref matcher id: " << captureGrpId
-            << " string: " << backrefStr << std::endl;
+  /* // std::cerr << "In backref matcher id: " << captureGrpId
+            << " string: " << backrefStr << std::endl; */
   if (input.substr(input_pos, backrefStr.size()) == backrefStr)
   {
     return true;
@@ -26,5 +26,5 @@ bool BackRefMatcher::match_sequence(const std::string &input,
 
 void BackRefMatcher::type()
 {
-  std::cerr << "Backref matcher captureGrpId: " << captureGrpId << std::endl;
+  // std::cerr << "Backref matcher captureGrpId: " << captureGrpId << std::endl;
 }

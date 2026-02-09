@@ -4,13 +4,58 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
-bool match_pattern(const std::string &input_line, const std::string &pattern)
+struct MatchResult {
+	std::string matched_text;
+	size_t start_pos;
+	size_t end_pos;
+	std::string filename;
+	std::string line;
+};
+
+std::vector<MatchResult> find_all_matches(const std::string &input_line, const std::string &pattern, const std::string &filename = "")
 {
+	std::vector<MatchResult> results;
 	RegexBuilder regex(pattern);
-	if (regex.compile())
-		return regex.match(input_line);
-	throw std::runtime_error("Error while parsing pattern");
+	if (!regex.compile())
+		throw std::runtime_error("Error while parsing pattern");
+
+	auto matches = regex.find_all_matches(input_line);
+	for (const auto &match : matches)
+	{
+		MatchResult result;
+		result.matched_text = match.text;
+		result.start_pos = match.start;
+		result.end_pos = match.end;
+		result.filename = filename;
+		result.line = input_line;
+		results.push_back(result);
+	}
+	return results;
+}
+
+void write_results_to_file(const std::vector<MatchResult> &all_results)
+{
+	std::ofstream result_file("result.txt");
+	if (!result_file.is_open())
+	{
+		std::cerr << "Could not open result.txt for writing" << std::endl;
+		return;
+	}
+	
+	for (const auto &result : all_results)
+	{
+		if (!result.filename.empty())
+		{
+			result_file << result.filename << ":" << result.matched_text << std::endl;
+		}
+		else
+		{
+			result_file << result.matched_text << std::endl;
+		}
+	}
+	result_file.close();
 }
 
 int main(int argc, char *argv[])
@@ -34,12 +79,14 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
+	std::vector<MatchResult> all_results;
+
 	if (flag == "-E")
 	{
 		std::string input_line;
 		if (argc > 4)
 		{
-			bool found_match = false;
+			// Multiple files
 			for (int i = 3; i < argc; i++)
 			{
 				std::string filename = argv[i];
@@ -53,11 +100,8 @@ int main(int argc, char *argv[])
 				{
 					try
 					{
-						if (match_pattern(input_line, pattern))
-						{
-							found_match = true;
-							std::cout << filename << ":" << input_line << std::endl;
-						}
+						auto matches = find_all_matches(input_line, pattern, filename);
+						all_results.insert(all_results.end(), matches.begin(), matches.end());
 					}
 					catch (const std::runtime_error &e)
 					{
@@ -67,10 +111,10 @@ int main(int argc, char *argv[])
 				}
 				file.close();
 			}
-			return found_match ? 0 : 1;
 		}
-		if (argc == 4)
+		else if (argc == 4)
 		{
+			// Single file
 			std::string filename = argv[3];
 			std::ifstream file(filename);
 			if (!file.is_open())
@@ -78,16 +122,12 @@ int main(int argc, char *argv[])
 				std::cerr << "Could not open file:" << filename << std::endl;
 				return 1;
 			}
-			bool found_match = false;
 			while (std::getline(file, input_line))
 			{
 				try
 				{
-					if (match_pattern(input_line, pattern))
-					{
-						found_match = true;
-						std::cout << input_line << std::endl;
-					}
+					auto matches = find_all_matches(input_line, pattern);
+					all_results.insert(all_results.end(), matches.begin(), matches.end());
 				}
 				catch (const std::runtime_error &e)
 				{
@@ -96,34 +136,26 @@ int main(int argc, char *argv[])
 				}
 			}
 			file.close();
-			return found_match ? 0 : 1;
 		}
 		else
 		{
+			// Read from stdin
 			std::getline(std::cin, input_line);
-		}
-
-		try
-		{
-			if (match_pattern(input_line, pattern))
+			try
 			{
-				std::cout << input_line << std::endl;
-				return 0;
+				auto matches = find_all_matches(input_line, pattern);
+				all_results.insert(all_results.end(), matches.begin(), matches.end());
 			}
-			else
+			catch (const std::runtime_error &e)
 			{
+				std::cerr << e.what() << std::endl;
 				return 1;
 			}
-		}
-		catch (const std::runtime_error &e)
-		{
-			std::cerr << e.what() << std::endl;
-			return 1;
 		}
 	}
 	else
 	{
-		bool any_matched = false;
+		// Recursive directory search
 		std::string pattern = argv[3];
 		std::string dir = argv[4];
 
@@ -135,14 +167,36 @@ int main(int argc, char *argv[])
 				std::string input_line;
 				while (std::getline(in, input_line))
 				{
-					if (match_pattern(input_line, pattern))
+					try
 					{
-						std::cout << entry.path().string() << ":" << input_line << std::endl;
-						any_matched = true;
+						auto matches = find_all_matches(input_line, pattern, entry.path().string());
+						all_results.insert(all_results.end(), matches.begin(), matches.end());
+					}
+					catch (const std::runtime_error &e)
+					{
+						std::cerr << e.what() << std::endl;
+						return 1;
 					}
 				}
 			}
 		}
-		return any_matched ? 0 : 1;
 	}
+
+	// Write results to file
+	write_results_to_file(all_results);
+	
+	// Also print to stdout for compatibility
+	for (const auto &result : all_results)
+	{
+		if (!result.filename.empty())
+		{
+			std::cout << result.filename << ":" << result.matched_text << std::endl;
+		}
+		else
+		{
+			std::cout << result.matched_text << std::endl;
+		}
+	}
+
+	return all_results.empty() ? 1 : 0;
 }

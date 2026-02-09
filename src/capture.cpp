@@ -58,7 +58,7 @@ bool CaptureMatcher::match_sequence(const std::string &input, size_t input_pos)
 				{
 					matched = input.substr(input_pos, new_pos - input_pos);
 					last_matched_pos = new_pos;
-					std::cerr << "Matched: " << matched << " groupId: " << groupId << " quantifier_end: " << quantifier_end << std::endl;
+					// std::cerr << "Matched: " << matched << " groupId: " << groupId << " quantifier_end: " << quantifier_end << std::endl;
 					captureCtx.groups[groupId] = matched;
 					return true;
 				}
@@ -71,7 +71,7 @@ bool CaptureMatcher::match_sequence(const std::string &input, size_t input_pos)
 		}
 		else if (auto *capt = dynamic_cast<CaptureMatcher *>(branch[i].get()))
 		{
-			std::cerr << "Going into captureMatcher: " << capt->groupId << " from: " << groupId << std::endl;
+			// std::cerr << "Going into captureMatcher: " << capt->groupId << " from: " << groupId << std::endl;
 			if (!capt->match_sequence(input, temp_pos))
 			{
 				return false;
@@ -87,7 +87,7 @@ bool CaptureMatcher::match_sequence(const std::string &input, size_t input_pos)
 		else if (branch[i]->match_sequence(input, temp_pos))
 		{
 			temp_pos++;
-			std::cerr << "temp_pos:" << temp_pos << std::endl;
+			// std::cerr << "temp_pos:" << temp_pos << std::endl;
 		}
 		else
 		{
@@ -98,7 +98,7 @@ bool CaptureMatcher::match_sequence(const std::string &input, size_t input_pos)
 
 	// Store the captured substring for backreference
 	matched = input.substr(input_pos, pos - input_pos);
-	std::cerr << "Matched: " << matched << " groupId: " << groupId << std::endl;
+	// std::cerr << "Matched: " << matched << " groupId: " << groupId << std::endl;
 	captureCtx.groups[groupId] = matched;
 	last_matched_pos = pos;
 	return true;
@@ -106,12 +106,12 @@ bool CaptureMatcher::match_sequence(const std::string &input, size_t input_pos)
 
 void CaptureMatcher::type()
 {
-	std::cerr << "Capture Matcher branch id: " << groupId << std::endl;
+	// std::cerr << "Capture Matcher branch id: " << groupId << std::endl;
 	for (const auto &m : branch)
 	{
 		m->type();
 	}
-	std::cerr << "Capture Matcher branch end" << std::endl;
+	// std::cerr << "Capture Matcher branch end" << std::endl;
 }
 
 std::string CaptureMatcher::get_matched() { return matched; }

@@ -10,4 +10,4 @@ bool WordMatcher::match_sequence(const std::string &input, size_t input_pos) {
   return match(input[input_pos]);
 }
 
-void WordMatcher::type() { std::cerr << "WordMatcher" << std::endl; }
+void WordMatcher::type() {  /* std::cerr << "WordMatcher" << std::endl; */ }

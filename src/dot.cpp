@@ -2,7 +2,7 @@
 #include <iostream>
 
 bool DotMatcher::match(char c) {
-  std::cerr << "Dot matcher: " << c << "\n";
+  //// std::cerr << "Dot matcher: " << c << "\n";
   return (c != '\n');
 }
 
@@ -11,5 +11,5 @@ bool DotMatcher::match_sequence(const std::string &input, size_t input_pos) {
 }
 
 void DotMatcher::type() {
-  std::cerr << "DotMatcher"<< "\n";
+  // std::cerr << "DotMatcher"<< "\n";
 }
